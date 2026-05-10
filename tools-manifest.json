@@ -1,0 +1,4521 @@
+{
+  "api_name": "clock",
+  "base_url": "https://sky-eu1.clock-software.com",
+  "description": "# Change log\n\nAll notable changes to the API will be documented here.\n\n- **\\[2026-03-30\\]**\n    \n    - **charge_template_schema_batch_charges** parameter was added to the [booking - VIEW](https://api-docs.clock-software.com/#126f6f40-e6c0-4131-98d2-702d8eaf7ee3) endpoint to expose the daily charges configured for the booking. The parameter is also permited for [booking - CREATE](https://api-docs.clock-software.com/#1c413339-c6e8-4eb4-8b0a-462a1f5a4829) / [booking - UPDATE](https://api-docs.clock-software.com/#559140b9-0043-493d-a31a-0f313854b748) endpoints.\n        \n- **\\[2026-02-18\\]**\n    \n    - Adults and children count added to the [occupancy_forecasts - VIEW](https://api-docs.clock-software.com/#32c25845-f209-4f8e-ad25-2ff6c38c5fa7) endpoint\n        \n    - **component_room_types_ids** parameter was added to [room_types - VIEW](https://api-docs.clock-software.com/#0c1502ba-ea9a-4bfa-9585-f82c1012368a) endpoint\n        \n    - **component_rooms_ids parameter** was added to [rooms - VIEW](https://api-docs.clock-software.com/#b678a0ad-b67e-4feb-80b5-d63d49ee4455) endpoint\n        \n- **\\[2025-11-25\\]**\n    \n    - New notificaiton event **folio_void** has been added. This event is triggered when a folio is voided. Since voiding can occur on both **open** and **closed** folios, a boolean parameter \"**closed**\" has been included in the message to help optimise API calls.\n        \n- **\\[2025-10-14\\]**\n    \n    - The POS charge transfer guide as been updated. The End of Day (EOD) process ([5. END OF DAY (EOD)](https://api-docs.clock-software.com/#cc654623-2e94-4b3d-8992-5ee83d53d380)) is changed;\n        \n- **\\[2025-10-10\\]**\n    \n    - [booking_charges_by_source - CREATE](https://api-docs.clock-software.com/#8870c9d6-6343-4188-ad4a-535dc77dd764) supports **charge_template_id** parameter;\n        \n- **\\[2025-09-24\\]**\n    \n    - New notificaiton event **booking_guests_update** has been added. The event is trigered upon change of guest details for active bookings (status i",
+  "mcp_ready": "full",
+  "http_transport": "standard",
+  "auth": {
+    "type": "none"
+  },
+  "required_headers": [],
+  "tools": [
+    {
+      "name": "base-api_root",
+      "description": "*Root page of the API.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_adyen-v2_token-import-create",
+      "description": "Use this endpoint to store an Adyen tokenized credit card for future is to Clock PMS+. The Adyen token is an identification of a credit card you have previously stored by using Adyen's API. **Required parameters:** * **pspReference** * **shopperReference** * **recurringDetailReference** For **pspReference** you need to use Adyen's pspReference received with the tokenization transaction. For **shopperReference** and **recurringDetailReference** you can apply two different approaches according to how you are creating the tokens: 1. Set a unique value for **'shopperReference'** for every transaction. **SecureRandom or other UUID generator** can be used for creating the unique **'shopperReference\u201d**. In this case you can use value **LATEST** as **'recurringDetailReference'** for every transaction; 2. Set **'shopperReference'** which is not unique for every transaction such as customer's e-mail address. In this case you must to use a valid **'recurringDetailReference'** received by Adyen for the tokenized transaction. More information about Adyen API for Tokenization (Recurring Payments): <a href='https://docs.adyen.com/developers/'>Here</a> . For Adyen test account, contact Adyen support. More information about [Adyen setup](https://support.clock-software.com/en/support/solutions/articles/9000213239-adyen-v2). The **credit_card_id** returned in the response should be stored with a Clock PMS+ booking using [booking_credit_cards](https://api-docs.clock-software.com/#5c98293b-8a79-449f-b92b-a0d1efd70bb8) endpoint. The tokens saved with the booking may be then charged if necessary. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/adyen_v2/token_import",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_charge-logs_charges-log",
+      "description": "_Charge log for a specific revenue date._ Every charge modification is presented as a separate entry. The connection between the separate entries is established using _master_id_ and _version_. The latest version of the charge has _master_id = null_ and the highest version number. All previous versions have _master_id_ set to the ID of the latest charge, as shown in the example below: | id | text | service_date | master_id | archived_at | created_at | updated_at | price_cents | currency | revenue_group | tax_rate | net_value_cents | tax_value_cents | gross_value_cents | version | revenue_date | | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | | 896089961 | Coffee | 2021-08-16 | 382270889 | June 27, 2024, 11:53 | 2024-06-27, 11:53 | 2024-06-27, 11:53 | 300 | EUR | f&b | 0.2 | -29500 | -5900 | -35400 | 2 | 2024-06-27 | | 896089960 | Coffee | 2021-08-16 | 382270889 | June 27, 2024, 11:53 | 2024-06-27, 11:53 | 2024-06-27, 11:53 | 300 | EUR | f&b | 0.2 | 29500 | 5900 | 35400 | 1 | 2022-11-02 | | 382270889 | Coffee | 2021-08-16 | null | | 2022-11-02, 13:45 | 2024-06-27, 11:53 | 310 | EUR | f&b | 0.2 | 30483 | 6097 | 36580 | 3 | 2024-06-27 | Please check ' <a href='https://support.clock-software.com/support/solutions/articles/9000178339-how-does-the-clock-pms-revenue-system-work'>How does the Clock PMS revenue system work</a> '. Required: subscription_id, account_id, date.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/{date}/charge_logs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "path",
+          "description": "Date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_charge-template-availabilities_charge_template_availabilities",
+      "description": "*The parameters from / to are mandatory.*. Required: subscription_id, account_id. Optional: from, to.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/charge_template_availabilities",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "location": "query",
+          "description": "From"
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "query",
+          "description": "To"
+        }
+      ]
+    },
+    {
+      "name": "base-api_charge-templates_1-1-mappings",
+      "description": "All available services are configured in Clock PMS as charge templates. The [charge_templates](https://api-docs.clock-software.com/#8b63e44a-b33c-4746-af3e-4a58c043f364) endpoint exposes the complete list of charge templates which can be filtered for convenience. For **revenue segmentation purposes**, your integration should allow users to select which charge template(s) will be used when creating charges in Clock PMS from your system. It is essential that each charge is created with **all parameters configured in the corresponding charge template**. In many cases, charge templates contain custom fields with important accounting information \u2014 such as **account numbers**, **profit centers**, and other values required for correct transfer to the accounting software. Therefore, charges must be created using the configured values to ensure proper downstream reporting. The mapping between your items and Clock PMS charge templates may be designed according to customer needs, for example: - All charges use a single charge template - Each item group uses a separate charge template - Each individual item uses its own charge template **IMPORTANT: Store the mapped charge_template_id and reuse it later when creating charges (2.3. Booking - charge create, 3.2. Company - charge create, 4.2. Event - charge create, 5.2. End of day (EOD) revenue transfer)** \ud83d\udca1 _Tip:_ You can customize the value of the `text` field of the charge to make it clearer for the customer. Example: use \u201cBack Massage\u201d or \u201cFish Spa\u201d instead of the generic \u201cSPA Services\u201d. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/charge_templates",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_charge-templates_view",
+      "description": "*Get specific charge template details by its ID.*. Required: subscription_id, account_id, ct_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/charge_templates/{ct_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "ct_id",
+          "type": "string",
+          "location": "path",
+          "description": "Ct id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_closures_view-list",
+      "description": "Cashier or Day (POS) closures performed. To get the data between two closures: find created_at for each closure and use as a filter for folios, charge_log or credit_item_log. *Example:* ``` ?created_at.gt=2020-10-17T12:16:37Z** ```. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/closures",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_3-1-company-search",
+      "description": "Use chargeable_folios_companies endpoint to get the list of all chargeable company folios in Clock PMS. The folios should be created for the company in advance and should be open and valid. The companies should accept charges(boolean field accept_charge_transfers = true). Using parameter accept_charge_transfers_only=false you can also get all folios metching the search even if company's parameter accept_charge_transfers=false Please note it is very likely to have more than one company folio matching your search criteria and the user shall select the right one! Required: subscription_id, account_id. Optional: name, accept_charge_transfers_only.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/companies/chargeable_folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "required"
+        },
+        {
+          "name": "accept_charge_transfers_only",
+          "type": "string",
+          "location": "query",
+          "description": "default value is 'true'"
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_5-1-create-folio-for-the-end-of-day-eod-transfer",
+      "description": "The daily revenue is transferred to a designated company record that will hold it. This company must be **created in advance**, and its **ID stored in the service configuration**. Please note that users of the Clock Hospitality Cloud do not have direct access to the company ID. Ideally, your integration should allow users to **search for and select the company by name** using the [Companies endpoint](https://api-docs.clock-software.com/#164d4535-baf9-4380-90a1-f79c9e0734c4). Before transferring the daily revenue and payments, **create a folio** associated with the selected company \u2014 this folio will serve as the target for the transfer. Required: subscription_id, account_id, company_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/companies/{company_id}/folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "company_id",
+          "type": "string",
+          "location": "path",
+          "description": "Company id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_company-folios-view",
+      "description": "*Get a list of all folios associated with the company. You can use parameters for data filtering.*. Required: subscription_id, account_id, company_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/companies/{company_id}/folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "company_id",
+          "type": "string",
+          "location": "path",
+          "description": "Company id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_company-view",
+      "description": "*Get specific company details.*. Required: subscription_id, account_id, company_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/companies/{company_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "company_id",
+          "type": "string",
+          "location": "path",
+          "description": "Company id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_create",
+      "description": "Create a company record (corporate/agency account) in the Clock PMS+ tenant. Required path params: subscription_id and account_id. Body is a JSON object containing a `company` key with billing_info_attributes (name, vat, country, address) and optional contact_info_attributes, currency, commission_rate, payment_terms_days, credit_limit_cents. Use this before creating bookings that need to be charged to a company folio rather than a guest folio.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/companies",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_update",
+      "description": "*Update the details of an existing company.*. Required: subscription_id, account_id, company_id.",
+      "method": "PUT",
+      "path": "/base_api/{subscription_id}/{account_id}/companies/{company_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "company_id",
+          "type": "string",
+          "location": "path",
+          "description": "Company id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_companies_view-list",
+      "description": "*Index of all companies (Array of company IDs.). It returns an ID list. It can be filtered by parameters*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/companies",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_credit-card-transactions_get",
+      "description": "Check the status of the transactions you have created using booking_credit_card endpoint The status may be one of the following: - 'pending' - 'success' - 'failure' - 'sca_required'. Required: subscription_id, account_id, cc_transaction_id. Optional: cc_transaction_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/credit_card_transactions/{cc_transaction_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "cc_transaction_id",
+          "type": "string",
+          "location": "path",
+          "description": "Cc transaction id",
+          "required": true
+        },
+        {
+          "name": "cc_transaction_id",
+          "type": "string",
+          "location": "query",
+          "description": "value which you have received when initiated the transaction via booking_credit_cards endpoint"
+        }
+      ]
+    },
+    {
+      "name": "base-api_credit-cards_token-create",
+      "description": "Send the encrypted data received by the client-side encryption script to get the Credit Card token. Save the token and save it with the booking and charge it if necessary. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/credit_cards",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_credit-item-logs_payments-log",
+      "description": "*A chronology of changes to payments. The structure of a credit log is the same as the credit item itself.*. Required: subscription_id, account_id, date.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/{date}/credit_item_logs",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "path",
+          "description": "Date",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_custom-payment-purchases_update",
+      "description": "Complete the purchase. Use this method for successful payments. Required parameters: **pms_token** (found in redirect URL) **transaction_reference** (some id/number from payment service for reference) [More info](https://documenter.getpostman.com/view/8389346/SzKQzg2h?version=latest#798c2341-bd11-4243-9dc4-664ad0e994a3). Required: subscription_id, account_id, cpp_id.",
+      "method": "PUT",
+      "path": "/base_api/{subscription_id}/{account_id}/custom_payment_purchases/{cpp_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "cpp_id",
+          "type": "string",
+          "location": "path",
+          "description": "Cpp id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_custom-payment-purchases_view",
+      "description": "Find each custom payment purchase by ID [More info](https://documenter.getpostman.com/view/8389346/SzKQzg2h?version=latest#798c2341-bd11-4243-9dc4-664ad0e994a3). Required: subscription_id, account_id, cpp_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/custom_payment_purchases/{cpp_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "cpp_id",
+          "type": "string",
+          "location": "path",
+          "description": "Cpp id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_document-types_view",
+      "description": "*Get the different document types created for the account*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/document_types",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_elavon-token_create",
+      "description": "*Store tokens already created externally with Elavon Converge so it can be used at a latter stage* The request parameters are as follows: * **psp_reference**(required) - You can use 'ssl_txn_id' from Converge's response; * **token_id**(required) - 'ssl_token' from Converge's response with prefix **ID:**. For example if the **ssl_token** you receive from Converge is '987****1234' you need to pass 'ID:987****1234' as **token_id**; * **card_expire_date**(required) - You can use 'ssl_exp_date' from Converge's response; * **card_type**(required) - You can use 'ssl_card_short_description' from Converge's response; * **holder_name**(optional) - You may use 'ssl_last_name' and 'ssl_first_name' to construct the name. The **id** returned in the response may be used with [booking_credit_cards](https://api-docs.clock-software.com/#5c98293b-8a79-449f-b92b-a0d1efd70bb8) endpoint. Parameter **'credit_card_id'**. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/elavon_token",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_exchange-rates_view",
+      "description": "*Current exchange rates of all currencies supported by the subscription*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/exchange_rates",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_fiscalization_generic-update",
+      "description": "*Update folio fiscalization details.* fiscal_request_code \u2013 free text field ( no length limitations ). Printed on the bottom of the folio. The label of the field can be customized by the user in Clock PMS settings. fiscal_response_code \u2013 free text field ( no length limitations ). Printed on the bottom of the folio. The label of the field can be customized by the user in Clock PMS settings. If this field is not null, the folio is considered as fiscalized by the system. The setting \u201cWait for folio fiscalization before printing\u201d in Clock PMS/POS, depends on this field also. Note: If fiscal QR is necessary, it can be used qr_code_text field from the folios endpoint. Required: subscription_id, account_id, folio_id.",
+      "method": "PUT",
+      "path": "/base_api/{subscription_id}/{account_id}/fiscalization/generic/{folio_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_fiscalization_generic-view",
+      "description": "*Get folio fiscalization details.*. Required: subscription_id, account_id, folio_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/fiscalization/generic/{folio_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_fiscalization_norway-kid-view",
+      "description": "_The KID number is generated automatically during the folio close process. You can fetch the KID number using the id of the closed folio._. Required: subscription_id, account_id, folio_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/fiscalization/norwegian/{folio_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folio-ledger_folio_ledger",
+      "description": "*Folio ldger for a specific revenue date.* The endpoint exposes the starting balance, movements and a close balances with a breakdown for each folio for a date. The foillowing components are included: - Charges; - Payments; - Deposits; - Debts. Required: subscription_id, account_id. Optional: to_date.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folio_ledger",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "to_date",
+          "type": "string",
+          "location": "query",
+          "description": "To date"
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_1-2-tips-transfer",
+      "description": "The tips are part of the restaurant bill settle and hence they should be transferred to the customers folio to be payed latter on. Please check the example how that can be done. Required: subscription_id, account_id, folio_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/charges",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_1-4-void-refund-of-transfered-charges",
+      "description": "Occasionally the transfer charges have to be voided or refunded. When that is necessary we advise you to handle the void / refund by transferring charge with positive price and negative qty matching the void / refund. This approach will work perfectly even if the folio to which the charges were transferred is closed. Required: subscription_id, account_id, folio_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/charges/bulk",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_5-3-end-of-day-eod-payment-transfer",
+      "description": "Use the ID of the folio created with [5.1](https://api-docs.clock-software.com/#7d3800f9-0e3d-401c-bfb0-22aabec3e1e9) and folio_credit_items endpoint in order to transfer the payments received against those charges. Required: subscription_id, account_id, folio_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/credit_items",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_5-4-close-for-the-end-of-day-eod-transfer",
+      "description": "_Close the EOD transfer folio._ Once you are ready transferring revenue and payments for the given date, close the folio created with [5.1](https://api-docs.clock-software.com/#7d3800f9-0e3d-401c-bfb0-22aabec3e1e9). Using it's ID! The API user needs the right \u201cFolio: Close\u201d granted. Additionally the right \u201cFolio: Close folio with outstanding balance\u201d may be granted depending on business needs. Optional parameter \u201cdocument_type_id\u201d can be passed to close folio as invoice. However document close is a fiscalisation event and if fiscalization service is used, \u201cdocument_type_id\u201d must be used of a document type configured **NOT TO BE FISCALIZED** to avoid **DOUBLE FISCALISATION!** <u><b>!!! Please note this step is very important for the usability of the interface and shouldn't be skipped !!!</b></u>. Required: subscription_id, account_id, folio_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/close",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_charge-delete",
+      "description": "*Voiding charge from folio.*. Required: subscription_id, account_id, folio_id, charge_id. Destructive.",
+      "method": "DELETE",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/charges/{charge_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        },
+        {
+          "name": "charge_id",
+          "type": "string",
+          "location": "path",
+          "description": "Charge id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_charge-view",
+      "description": "*Get a specific charge from a folio.* **Please note:** 'discount_rate' will have a value only for the discount charges created using the standard discount functionality of Clock PMS+ and null for all other charges. Required: subscription_id, account_id, folio_id, charge_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/charges/{charge_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        },
+        {
+          "name": "charge_id",
+          "type": "string",
+          "location": "path",
+          "description": "Charge id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_charges-view-list",
+      "description": "*Get the charges from a folio.* **Please note:** 'discount_rate' will have a value only for the discount charges created using the standard discount functionality of Clock PMS+ and null for all other charges. Required: subscription_id, account_id, folio_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/charges",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_credit-item-payment-view",
+      "description": "*Get a specific credit item from a folio.*. Required: subscription_id, account_id, folio_id, credit_items_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/credit_items/{credit_items_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        },
+        {
+          "name": "credit_items_id",
+          "type": "string",
+          "location": "path",
+          "description": "Credit items id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_credit-items-payments-view-list",
+      "description": "*Credit items (payments) associated with Folio.*. Required: subscription_id, account_id, folio_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/credit_items",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_delete",
+      "description": "*Voiding folio.*. Required: subscription_id, account_id, folio_id. Destructive.",
+      "method": "DELETE",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_set-billing-to-company",
+      "description": "set_billing_to_company_folio. Required: subscription_id, account_id, folio_id, company_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/set_billing_to_company/{company_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        },
+        {
+          "name": "company_id",
+          "type": "string",
+          "location": "path",
+          "description": "Company id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_tax-view",
+      "description": "*Get a specific tax from a folio.*. Required: subscription_id, account_id, folio_id, folio_tax.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/folio_taxes/{folio_tax}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        },
+        {
+          "name": "folio_tax",
+          "type": "string",
+          "location": "path",
+          "description": "Folio tax",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_taxes-view-list",
+      "description": "*Get taxes from a folio.*. Required: subscription_id, account_id, folio_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/folio_taxes",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_terminal-transaction-create",
+      "description": "Using this endpoint you can initiate a payment transaction on a payment terminal. Please note the transaction should be completed on the specified payment terminal. The list of available terminals may be found useing [payment_terminals](https://api-docs.clock-software.com/#dde5a8e0-5093-47c1-9bdb-12adde9d30a6) endpoint. The sucesfull (200) respose will contain a transaction_id which you can use to chekc the transaction status with [credit_card_transaction - GET](https://api-docs.clock-software.com/#e7b217f9-68f5-482f-8cab-a12593e148bc) endpoint. Required: subscription_id, account_id, folio_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}/terminal_transactions",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_view",
+      "description": "*Get folio details.*. Required: subscription_id, account_id, folio_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios/{folio_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "folio_id",
+          "type": "string",
+          "location": "path",
+          "description": "Folio id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_folios_view-list",
+      "description": "Index of all folios. Returns ID list (*Array of folio IDs.*). Accepts parameters ('folio' attributes) for filtering. If you wish to GET folios for a period, please use created_at param. Example: sky-eu1.clock-software.com/base_api/s:id/a:id/folios?created_at.gt=2019-03-18T12:16:37Z. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_payment-sub-types_view",
+      "description": "Payment types in Clock PMS+ are fixed and are as follows: * cash, * card, * bank, * debit, * on-line, * check, * vaucher, * other, * transfer, * cross_account_transfer, * tip, * barter The payment sub-types on the other hand a user configurable and provide additional level of payment segmentation and you can access the full list of configured payment sub-types using the endpoint. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/payment_sub_types",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_payment-terminals_view",
+      "description": "Fetch the list of configured payment terminals for the account. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/payment_terminals",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_revenue-categories_revenue-category-view",
+      "description": "Access a particular revenue category. Required: subscription_id, account_id, id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/revenue_categories/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_revenue-categories_view-list",
+      "description": "Revenue groups are fixed. Each application has different revenue groups depending on its business specifics.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/revenue_categories",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_users_view",
+      "description": "*Get specific user details.*. Required: subscription_id, account_id, user_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/users/{user_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "user_id",
+          "type": "string",
+          "location": "path",
+          "description": "User id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_users_view-list",
+      "description": "*Get the available users from Clock PMS+.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/users",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_webhook-subscription_webhook-create",
+      "description": "Submit a request to create a webhook. # **Important: Make sure that you enter the correct endpoint URL when creating a new webhook, as you can't delete it within the next 48 hours!** Make sure that you have enabled the logs on your end as the subscription confirmation will be located there. Once you receive it, follow the link to confirm your subscription. # **Hint: In case you missed the subscription confirmation or it was not logged simply send the same request with exactly the same endpoint!**. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/base_api/{subscription_id}/{account_id}/webhook_subscription",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_webhook-subscription_webhook-delete",
+      "description": "_Delete the webhook for the specific API user._ **It is not possible to submit a delete request within 48 hours of the PUSH/Webhook creation!**. Required: subscription_id, account_id. Destructive.",
+      "method": "DELETE",
+      "path": "/base_api/{subscription_id}/{account_id}/webhook_subscription",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "base-api_webhook-subscription_webhook-view",
+      "description": "_Checks if there is a webhook subscription for the API user sending the request_. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/base_api/{subscription_id}/{account_id}/webhook_subscription",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_root-2",
+      "description": "*Root page of the API.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_activities_activity-providers-view",
+      "description": "_View all configured activity providers for the account. You can use the provider_uuid to related activity with a provider._. Required: subscription_id, account_id, activity_uuid.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/activities/{activity_uuid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "activity_uuid",
+          "type": "string",
+          "location": "path",
+          "description": "Activity uuid",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_activities_activity-update",
+      "description": "_Update the activity with the outcome of operation. The following operations are posisble:_ - _**New activity and update of an existing one:**_ - _**Sucess -**_ _when the booking is completed sucesfuly update the follwing atributes of the activity:_ - **'start_time'** - **required,** - **'end_time'** - **required,** - **'description'** - _optional,_ - **'reference_id'** - **required,** - _**Failure -**_ _if the booking is not sucesfull you need to set_ **'failure_message'** - _**Cancell of activity**_. _When a activity cancellation is trigered and cancelled set_ _**'cancel_reference_id'**_ _and Clock PMS+ will consider the activity as canelled._. Required: subscription_id, account_id, activity_uuid.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/activities/{activity_uuid}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "activity_uuid",
+          "type": "string",
+          "location": "path",
+          "description": "Activity uuid",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_block-pickups_view",
+      "description": "The Block Pickups endpoint is used to display room type (including virtual room types, if any) total blocks day-by-day for the selected period as well as the block pickup and the remaining blocks. The same object is used by the \u201cBlock Pickup Report\u201d in Clock PMS+. **Result**: For each Event, Block, Room Type, and each Date, you can get: * room_count. The total number of blocked rooms. * remaining_pickups. The remaining blocked rooms. * bookings_count. Picked-up (booked) rooms number. * composite_status. Combination of the statuses of the block (if Optional) and the event(Optional, Allotment, Non-Guaranteed, Guaranteed). The combination may look like the following: Optional block in a Guaranteed event - 'Optional in Guaranteed'; Optional block in a Non-Guaranteed event - 'Optional in Non-Guaranteed'; Optional block in an Optional event - 'Optional' * extended. Details about the Event and Block such as Company details, the Event name, Room type and rate, adults, and children specified in the block. Required: subscription_id, account_id. Optional: from_date, to_date, report_type.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/block_pickups",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "from_date",
+          "type": "string",
+          "location": "query",
+          "description": "Requirred"
+        },
+        {
+          "name": "to_date",
+          "type": "string",
+          "location": "query",
+          "description": "Requirred"
+        },
+        {
+          "name": "report_type",
+          "type": "string",
+          "location": "query",
+          "description": "Not required - If used the blocked rooms with statuses - Optional, Allotment, Optional in Guaranteed and Optional in Non-guaranteed will be included with their actual numbers which will otherwise be 0 is the parameter is not used."
+        }
+      ]
+    },
+    {
+      "name": "pms-api_block-prices_view",
+      "description": "The Block Prices endpoint is used to display the revenue forecast of the blocked rooms day-by-day* for the selected period. The prices are calculated based on the selected rate or defined manual price for the block. _**Prices are**_ _**recalculated daily at 00:00 (account time zone) FOR PRODUCTION ACCOUNTS ONLY. Any changes will therefore be reflectedin the result on the following day**_. _**For sandbox account, price calculation is not performed automatically. Please use the example response instead.**_ **Result**: For each Event, Block, Room Type, and each Date, combination the total block net and gross values will be returned. Additionally a revenue groups net and gross price breakdown is added so the necessary ones may be used. '* The dates without calculated prices will not be returned in the response. Required: subscription_id, account_id. Optional: from_date, to_date.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/block_prices",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "from_date",
+          "type": "string",
+          "location": "query",
+          "description": "Requirred (Maximum period of 31 days)"
+        },
+        {
+          "name": "to_date",
+          "type": "string",
+          "location": "query",
+          "description": "Requirred (Maximum period of 31 days)"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_blocks_create",
+      "description": "*Create basic details about specific block. The number of blocked rooms blocked for a date may be accessed via block_rooms endpoint*. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/blocks",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_blocks_rooms-create-for-period",
+      "description": "Add number of blocked rooms for period. **Please note every block_rooms POST request recreates the number of blocked rooms for the entire block and hence all previously created block_rooms will disappear!**. Required: subscription_id, account_id, block_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/blocks/{block_id}/block_rooms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "block_id",
+          "type": "string",
+          "location": "path",
+          "description": "Block id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_blocks_rooms-view",
+      "description": "*The endpoint exposes the number of blocked rooms for each date*. Required: subscription_id, account_id, block_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/blocks/{block_id}/block_rooms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "block_id",
+          "type": "string",
+          "location": "path",
+          "description": "Block id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_blocks_update",
+      "description": "*Update the basic details about specific block. The number of blocked rooms blocked for a date may be accessed via block_rooms endpoint*. Required: subscription_id, account_id, block_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/blocks/{block_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "block_id",
+          "type": "string",
+          "location": "path",
+          "description": "Block id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_blocks_view",
+      "description": "*Get the basic details about specific block. The number of blocked rooms blocked for a date may be accessed via block_rooms endpoint*. Required: subscription_id, account_id, block_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/blocks/{block_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "block_id",
+          "type": "string",
+          "location": "path",
+          "description": "Block id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_blocks_view-list",
+      "description": "List room blocks (group holds: weddings, events, allotments) in the PMS for a given tenant. Required path params: subscription_id and account_id. Returns the blocks collection with block id, name, dates, room types held, and pickup status. Use this when investigating group-rate inventory or before creating/updating a block; use pms-api_bookings_view-list for individual reservations.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/blocks",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_booking-offers_view",
+      "description": "*Array of booking offer IDs.* More information about <a href='https://support.clock-software.com/support/solutions/articles/9000178333-booking-enquiry' />booking offers</a> in Clock PMS+. Required: subscription_id, account_id, id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/booking_offers/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_booking-offers_view-list",
+      "description": "*Array of booking offer IDs.* More information about <a href='https://support.clock-software.com/support/solutions/articles/9000178333-booking-enquiry' />booking offers</a> in Clock PMS. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/booking_offers",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_2-1-find",
+      "description": "*Find **checked_in** bookings with period including **today's** date.* Using: - **Room** - Specify the room name/number to find the bookings checked in into them; - **Guest name, phone or e-mail address** - Please note you can search only by the name, phone, e-mail of the main guest of the booking; - **Identity tag** - Identity tags may be added to the bookings for easier booking identification. However, the identity tags are optional. **Please note the response may contain more than one bookings and you would let the user to select which one to use!** If additional booking details are required for precise guests identification you can use bookings endpoint in order to fetch them using the id of the booking. Required: subscription_id, account_id. Optional: main_guest_free_text_search, identity_tag, * (plus 1 more).",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/find_in_hotel",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "main_guest_free_text_search",
+          "type": "string",
+          "location": "query",
+          "description": "Search by guest name, phone or e-mail address*"
+        },
+        {
+          "name": "identity_tag",
+          "type": "string",
+          "location": "query",
+          "description": "Search by booking identity tag*"
+        },
+        {
+          "name": "*",
+          "type": "string",
+          "location": "query",
+          "description": "The parameters are alternative (OR) ones, when combined the response will contain all checd_in bookings matchin some of the parameters!!!"
+        },
+        {
+          "name": "room_name",
+          "type": "string",
+          "location": "query",
+          "description": "Room name"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_2-2-allocate-folio",
+      "description": "The booking ID is found using 2.1 or 2.2 and now the defoult booing folio shoud be allocated. Use defoult_booking_folio to get a single open, valid folio suitable for charging. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/folios/default",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_activity-create",
+      "description": "_**Create Activity Associated with a Particular Booking ID:**_ _Use the API to initiate the creation of a new activity linked to a specific booking by providing the booking ID. Please note that this action will only start the process; the activity will not be considered active or useful until it is updated with its final status. Ensure to complete the activity setup by updating its details and confirming its status for full functionality._. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/activities",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_charges-by-source-create",
+      "description": "_Create a charge which is associated with the booking for better reporting. If the charge is directly posted to the booking folio it will not be associated with the booking unlike using the booking_charges_by_source endpoint!_ --- When the **'charge_template_id'** is included in the request, the charge will be created using the charge template with the given ID. Only the **'service_date'** for the charge needs to be added to the request. However, the parameters configured in the charge template can still be overridden. For example, if **'text': 'Test charge'** is included, it will override the **'text'** value configured in the charge template. **Please note:** If some of the required parameters for charge creation are not configured in the used charge template, an error will be returned. The required parameters are: - **'revenue_group'** - **'price'** - **'text'**. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/charges_by_source",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_charges-by-source-view",
+      "description": "*Provides you with all charges which were associated with the given booking even if the charges were transfered to folio which is not due to be paid by the booking such as company's folio or the one of another booking.*. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/charges_by_source",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_create",
+      "description": "_Create a booking._ **Status:** The Booking status can be: 'expected', 'checked_in', 'checked_out', 'canceled' or 'no_show'. Bookings having the last two statuses ('canceled' or 'no_show') are considered not to be valid bookings. Such bookings are not taken into availability. The status is fully reversible and can be changed at any time (examples: from 'cancelled' to 'expected'; from 'checked_out' to 'checked_in', etc.) **Notes:** In order to add a note to the booking use the following parameters in POST/PUT methods: booking[note], booking[housekeeping_note], booking[meals_note], booking[client_request] Please note that all related fields as related_id, arrival_room_type_id, arrival_room_id, main_booking_guest etc are relevant to the object (booking). Most of the fields are option but mandatory fields are: arrival, departure, arrival_room_type_id and guest_e_email or main_booking_guest. **Creating a booking for a returning guest** If you wish to create a booking associated with existing guest profile instead of creating a new one you need to have the guest id and include it in the booking creation request outside of the booking array like the example bellow: ``` { 'booking': { 'arrival': '2020-08-08', 'departure': '2020-08-09', ...... }, 'main_booking_guest': 'existing guest ID' } ```. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_credit-cards-charge",
+      "description": "Specify the amount which you want to charge the credit card with. The credit card will be charged via the activated payment provide in ClockPMS+. Required: subscription_id, account_id, booking_id, cc_token.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_credit_cards/{cc_token}/charge_token",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "cc_token",
+          "type": "string",
+          "location": "path",
+          "description": "Cc token",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_credit-cards-charge-2",
+      "description": "Specify the amount which you want to charge the credit card with. The credit card will be charged via the activated payment provide in ClockPMS+. Please note the transaction processing is **asynchronous** and you will need to check its status using [credit_card_transactions](https://api-docs.clock-software.com/#e7b217f9-68f5-482f-8cab-a12593e148bc) endpoint. Use **transaction_id** from the response as **cc_transaction_id**. Required: subscription_id, account_id, booking_id, credit_card_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_credit_cards/{credit_card_id}/charge_credit_card",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "credit_card_id",
+          "type": "string",
+          "location": "path",
+          "description": "Credit card id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_credit-cards-create",
+      "description": "Save the token with the booking which you have created. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_credit_cards",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_deprecated-adyen-tokens-create",
+      "description": "**Please note: Due to a complete Adyen integration redesign this endpoint is reaching its end of life. Use the <a href='https://api-docs.clock-software.com/#35cc049a-bf23-41f2-a8f3-a3c1f3b040e5'>new one Adyen V2 token import</a> instead** Use this endpoint to add an Adyen tokenized credit card to a Booking. The Adyen token is an identification of a credit card previously stored in the Adyen Payment Gateway by you. When you store the credit card you need to set a **unique value for 'shopperReference'**. **SecureRandom or other UUID generator** can be used for creating the unique \u201cshopperReference\u201d. The identification consists of two parameters: \u201cshopperReference\u201d (Clock param: \u201ctoken\u201d) and \u201cshopperEmail\u201d (Clock param: \u201cemail\u201d). More information about Adyen API for Tokenization (Recurring contract): <a href='https://docs.adyen.com/developers/'>Here</a> . For Adyen test account, contact Adyen support. *Required parameters: token; email* More information about <a href='https://support.clock-software.com/support/solutions/articles/9000178426-adyen-setup' />Adyen setup</a>. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/adyen_tokens",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_find-by-identity-tag-view",
+      "description": "*Find the booking with the given identity tag.*. Required: subscription_id, account_id. Optional: identity_tag.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/find_by_tag",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "identity_tag",
+          "type": "string",
+          "location": "query",
+          "description": "Identity tag"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_folio-create",
+      "description": "*Create a folio action.* The folio needs to be associated with booking id. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_folios-list-view",
+      "description": "Returns an ID list of booking folios. Use this Booking method to get all booking folios. Please note that some of them can have been voided (not valid), empty or closed ones. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_guest-create",
+      "description": "*Adding an existing guest profile to a booking. The guest_id refers to an existing guest from <a href='https://api-docs.clock-software.com/#267dadf1-d36e-4932-bcb1-c0151312d9eb'>guests endpoint</a>. If the Guest doesn't have a guest profile yet one should be created first*. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_guests",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_guest-delete",
+      "description": "*Delete the guest profile id and the guest's registration card will be removed from the booking.*. Required: subscription_id, account_id, booking_id, id. Destructive.",
+      "method": "DELETE",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_guests/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_guest-update",
+      "description": "*Update the guest profile id and the guest's data will be automatically updated in the registration card. With this operation you can change the profile ID only and not the actual data. In case you need to update the guest's profile you need to use <a href='https://api-docs.clock-software.com/#f4853258-b621-46fa-ae93-dc1cd3518b3a'>guests endpoint</a>!*. Required: subscription_id, account_id, booking_id, id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_guests/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_guest-view",
+      "description": "*Get guest details from a booking.*. Required: subscription_id, account_id, booking_id, id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_guests/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_guests-view",
+      "description": "*All guests from a booking.*. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_guests",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_identity-tag-add",
+      "description": "*Assign identity tag for a booking. The identity tags may be used for transfering charges from Clock POS or other systems*. Required: subscription_id, account_id, booking_id. Optional: identity_tag.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/assign_identity_tag",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "identity_tag",
+          "type": "string",
+          "location": "query",
+          "description": "Identity tag"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_identity-tag-delete",
+      "description": "*Remove the identity tag from the booking it is associated with.*. Required: subscription_id, account_id. Optional: identity_tag.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/unassign_identity_tag",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "identity_tag",
+          "type": "string",
+          "location": "query",
+          "description": "Identity tag"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_list-view",
+      "description": "*List of bookings* Filtering options - 'gt' - greater than - 'lt' - less than, mostly used for bookings, room numbers, etc.) *Example: sky-eu1.clock-software.com/pms_api/s:id/a:id/bookings?created_at.gt=2018-02-17T12:16:37Z*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_registration-cards-view-list-deprecated",
+      "description": "*Registration Cards for a Booking. Custom fields are also included. This endpoint requires the \u201cRegistration Card: View personal information\u201d right granted to the API user.*. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/registration_cards",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_to-do-create",
+      "description": "_Post a To-Do to a booking. The ToDo is automatically asisgned to 'Bookings' ToDo Channel. Bolean 'priority' affects the urgent flag in the interface._. Required: subscription_id, account_id, booking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_self_service_to_dos",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_to-do-update",
+      "description": "_Update an existing To-Do of a booking._ - _Bolean 'priority' affects the urgent flag in the interface._ - _Bolean 'completed' may be used to change the completed state of the ToDo._. Required: subscription_id, account_id, booking_id, todo_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_self_service_to_dos/{todo_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "todo_id",
+          "type": "string",
+          "location": "path",
+          "description": "Todo id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_to-do-view",
+      "description": "*Get a specific To-Do from a booking.*. Required: subscription_id, account_id, booking_id, todo_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_self_service_to_dos/{todo_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        },
+        {
+          "name": "todo_id",
+          "type": "string",
+          "location": "path",
+          "description": "Todo id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_to-dos-list-view",
+      "description": "Index of all To-DOs of a booking. *To-Dos assigned to the booking. These To-Dos are shown on the home screen.*. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}/booking_self_service_to_dos",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_update",
+      "description": "*Update booking.* **Status:** The Booking status can be: 'expected', 'checked_in', 'checked_out', 'canceled' or 'no_show'. Bookings having the last two statuses ('canceled' or 'no_show') are considered not to be valid bookings. Such bookings are not taken into availability. The status is fully reversible and can be changed at any time (examples: from 'cancelled' to 'expected'; from 'checked_out' to 'checked_in', etc.) **Notes:** In order to add a note to the booking use the following parameters in POST/PUT methods: booking[note], booking[housekeeping_note], booking[meals_note], booking[client_request] **Concurrent booking updates** The API has the **optional** capabilities to handle concurrent updates and inform you in case of conflicts. If you want to use the option include the field **lock_version** with the current value in your update requests. If the bookings was updated by user/other service in the meantime you will receive the following response: ``` HTTP 500 { 'error': 'Attempted to update a stale object: Booking' } ``` If you don't want to use version control just exclude **lock_version** form your booking update requests. --- Please note that all related fields as related_id, arrival_room_type_id, arrival_room_id etc are relevant to the object (booking). Required: subscription_id, account_id, booking_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_bookings_view",
+      "description": "*Get specific booking details.*. Required: subscription_id, account_id, booking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/bookings/{booking_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "booking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Booking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_caterings_create",
+      "description": "Create a new catering entry for a given event. Please note you can add HTML tags for **location** and **description** in order to format the text according to your needs! Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/caterings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_caterings_delete",
+      "description": "Delete an existing catering entry. Required: subscription_id, account_id, catering_id. Destructive.",
+      "method": "DELETE",
+      "path": "/pms_api/{subscription_id}/{account_id}/caterings/{catering_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "catering_id",
+          "type": "string",
+          "location": "path",
+          "description": "Catering id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_caterings_update",
+      "description": "Update an existing catering entry for a given event. Please note you can add HTML tags for **location** and **description** in order to format the text according to your needs! Required: subscription_id, account_id, catering_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/caterings/{catering_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "catering_id",
+          "type": "string",
+          "location": "path",
+          "description": "Catering id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_caterings_view",
+      "description": "View a specific catering ently. Required: subscription_id, account_id, catering_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/caterings/{catering_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "catering_id",
+          "type": "string",
+          "location": "path",
+          "description": "Catering id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_caterings_view-list",
+      "description": "Array of catering entries. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/caterings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_door-keys_create",
+      "description": "*A single door key instance creation. By creating a new door key request you will initiate a new dor key issue exactly as the user would do it manually. The key would be processed by the active door key interface for the account. After the key issue attempt the fields issued_at or error fields will be updated for the door key request.*. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/door_keys",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_door-keys_unsucesfull-update",
+      "description": "door_key - unsucesfull - UPDATE. Required: subscription_id, account_id, doorkey_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/door_keys/{doorkey_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "doorkey_id",
+          "type": "string",
+          "location": "path",
+          "description": "Doorkey id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_door-keys_view",
+      "description": "*A single door key instance.*. Required: subscription_id, account_id, doorkey_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/door_keys/{doorkey_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "doorkey_id",
+          "type": "string",
+          "location": "path",
+          "description": "Doorkey id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_door-keys_view-list",
+      "description": "*Array of door key IDs*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/door_keys",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_4-1-search",
+      "description": "Use chargeable_folios_events endpoint to get the list the folios which can be charged for the events created in Clock PMS matching your search criteria. Please note it is very likely to have more than one event folio matching your search criteria and the user shall select the right one! **Company parameter Accept charge transfers control:** The optional parameter **accept_charge_transfers_only** will check the Accept charge transfers parameter state of the company the event is associated with. - accept_charge_transfers_only=false - will return the folios for all events regardless of Accept charge transfers parameter configuration - **Default behavior of the endpoint** accept_charge_transfers_only=true - will return only the folios for events associated with companies with Accept charge transfers parameter set to true. Required: subscription_id, account_id. Optional: Atleast one of the bellow parameters is required, name, arrival.gt (plus 3 more).",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/events/chargeable_folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "Atleast one of the bellow parameters is required",
+          "type": "string",
+          "location": "query",
+          "description": "Atleast one of the bellow parameters is required"
+        },
+        {
+          "name": "name",
+          "type": "string",
+          "location": "query",
+          "description": "Name"
+        },
+        {
+          "name": "arrival.gt",
+          "type": "string",
+          "location": "query",
+          "description": "Arrival gt"
+        },
+        {
+          "name": "departure.lt",
+          "type": "string",
+          "location": "query",
+          "description": "Departure lt"
+        },
+        {
+          "name": "checkin_status",
+          "type": "string",
+          "location": "query",
+          "description": "posible values: expected checked_in checked_out"
+        },
+        {
+          "name": "accept_charge_transfers_only",
+          "type": "string",
+          "location": "query",
+          "description": "default value is 'false'"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_activity-create",
+      "description": "_**Create Activity Associated with a Particular Event ID:**_ _Use the API to initiate the creation of a new activity linked to a specific event by providing the event ID. Please note that this action will only start the process; the activity will not be considered active or useful until it is updated with its final status. Ensure to complete the activity setup by updating its details and confirming its status for full functionality._. Required: subscription_id, account_id, event_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/events/{event_id}/activities",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "string",
+          "location": "path",
+          "description": "Event id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_create",
+      "description": "Create an event - **color** may have one of the following values: - 'red' - 'orange' - 'yellow' - 'green' - 'blue' - 'purple' - 'gray' - 'white' - **checkin_status** may have one of the following values: - 'no_show' - 'checked_in' - 'canceled' - 'checked_out' - 'expected' - **guarantee_status** may have one of the following values: - 'allotment' - 'optional' - 'guaranteed' - 'non_guaranteed'. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/events",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_folios-view",
+      "description": "*Get a list of folios associated with the given event. Please note all folios will be listed and you can filter them if necessary.Once you have the folio ID you can access it using folios endpoint*. Required: subscription_id, account_id, event_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/events/{event_id}/folios",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "string",
+          "location": "path",
+          "description": "Event id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_update",
+      "description": "Update an event - **color** may have one of the following values: - 'red' - 'orange' - 'yellow' - 'green' - 'blue' - 'purple' - 'gray' - 'white' - **checkin_status** may have one of the following values: - 'no_show' - 'checked_in' - 'canceled' - 'checked_out' - 'expected' - **guarantee_status** may have one of the following values: - 'allotment' - 'optional' - 'guaranteed' - 'non_guaranteed'. Required: subscription_id, account_id, event_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/events/{event_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "string",
+          "location": "path",
+          "description": "Event id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_view",
+      "description": "*Get specific event.*. Required: subscription_id, account_id, event_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/events/{event_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "event_id",
+          "type": "string",
+          "location": "path",
+          "description": "Event id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_events_view-list",
+      "description": "List events scheduled in the PMS for a given tenant (conferences, weddings, F&B functions, meeting-room bookings). Required path params: subscription_id and account_id. Returns the events collection with event id, name, dates, attached folio, and linked rooms/blocks. Use this for event-driven workflows; for room-only reservations use pms-api_bookings_view-list.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/events",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_guests_create",
+      "description": "*Create guest* There are no mandatory fields but its specific for every PMS account and how customers set mandatory field settings for their gues. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/guests",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_guests_search",
+      "description": "Using **free_text_search** parameter you can filter the guests based on their: - e_maill; - phone_number; - first_name; - last_name. Required: subscription_id, account_id. Optional: free_text_search.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/guests/search",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "free_text_search",
+          "type": "string",
+          "location": "query",
+          "description": "Free text search"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_guests_update",
+      "description": "*Update guest* The ID needs to be related to the existing guest. Required: subscription_id, account_id, id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/guests/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_guests_view",
+      "description": "*Array of guest IDs*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/guests",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_guests_view-pmsapi",
+      "description": "*Get specific guest details.* Note: family_id can be a reference between the snapshotted version of the guest details and the current guest details. Required: subscription_id, account_id, id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/guests/{id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "id",
+          "type": "string",
+          "location": "path",
+          "description": "Id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meals_view",
+      "description": "*Get the meals options from Clock PMS+.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/meals",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-room-availability_view",
+      "description": "The availability of the meeting rooms. **Additional filtering options.** *Filter by period and meeting room ID:* /meeting_room_availability?meeting_room_calendars_controller_form[day_period=3]&meeting_room_calendars_controller_form[from_date=2020-06-01]&meeting_room_calendars_controller_form[meeting_rooms[]=1053]&meeting_room_calendars_controller_form[meeting_rooms[]=1053] *Filter by start/end time:* /meeting_room_availability?meeting_room_calendars_controller_form[meeting_room_config[start_time=%2722:00%27]] /meeting_room_availability?meeting_room_calendars_controller_form[meeting_room_config[end_time=%2722:00%27]]. Required: subscription_id, account_id. Optional: meeting_room_calendars_controller_form[from_date, meeting_room_calendars_controller_form[day_period, meeting_room_calendars_controller_form[meeting_rooms[].",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_room_availability",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "meeting_room_calendars_controller_form[from_date",
+          "type": "string",
+          "location": "query",
+          "description": "Starting date"
+        },
+        {
+          "name": "meeting_room_calendars_controller_form[day_period",
+          "type": "string",
+          "location": "query",
+          "description": "How many days"
+        },
+        {
+          "name": "meeting_room_calendars_controller_form[meeting_rooms[]",
+          "type": "string",
+          "location": "query",
+          "description": "Meeting room calendars controller form meeting rooms"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-room-bookings_charge-create",
+      "description": "Posting a charge to a meeting booking. Required: subscription_id, account_id, meetingroombooking_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_room_bookings/{meetingroombooking_id}/charge",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "meetingroombooking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Meetingroombooking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-room-bookings_create",
+      "description": "Create a new meeting room booking. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_room_bookings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-room-bookings_update",
+      "description": "Update an existing meeting room booking. Required: subscription_id, account_id, meetingroombooking_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_room_bookings/{meetingroombooking_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "meetingroombooking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Meetingroombooking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-room-bookings_view",
+      "description": "View a specif meeting room booking. Required: subscription_id, account_id, meetingroombooking_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_room_bookings/{meetingroombooking_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "meetingroombooking_id",
+          "type": "string",
+          "location": "path",
+          "description": "Meetingroombooking id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-room-bookings_view-list",
+      "description": "meeting_room_bookings - VIEW LIST. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_room_bookings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_meeting-rooms_view-list",
+      "description": "meeting_rooms - VIEW LIST. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/meeting_rooms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_occupancy-forecasts_view",
+      "description": "_This request consumes a high amount of application resources._ Please use it with caution.The Occupancy Forecast is used to display the room type (including virtual room types if any) availability day-by-day for the selected period. The same object is used by \u201cOccupancy Forecast\u201d screen in Clock PMS. _Request:_ **Period** (length of the period is restricted to maximum of 365 days) _Result:_ For each **Room Type** and each **Date**, you can get: - **capacity**. Physical rooms in hotel. - **adjustment**. Manually added or subtracted rooms to/from capacity. - **room_statuses**. Rooms not available due to diferent statuses such as Out Of Service (OOS), Out Of Inventory(OOI), etc. - **bookings**. Rooms occupied by Bookings. - **blocks**. Rooms blocked for events. - **constraint.** Parameter of the **virtual room types** showing the number of rooms not available due to bookings for the physical rooms forming the virtual one. - **free**. Free rooms = Capacity -/+ Adjustment \u2013 OOS \u2013 Bookings \u2013 Blocks. - **adults**. Number of adults from the active bookings (status in ('expected', 'checked_in', 'checked_in')) for the room type for the date - **children**. Number of children from the active bookings (status in ('expected', 'checked_in', 'checked_in')) for the room type for the date _Calculated_ _**total**_ _for each date:_ - **total_occupied**. Occupied rooms for all room types. - **total_free**. Free rooms for all room types - **total_occupied_percentage**. Percentage of occupation. - **total_adjustment**. Sum of all adjustments. - **total_room_statuses'**. All rooms not available due to different statuses. - **total_bookings**. Total rooms occupied by bookings. - **total_blocks**. All blocked rooms for the day included in the availability. - **total_capacity**. Total number of rooms in he hotel. - **total_occupied_with_virtual**. Occupied rooms for all room types including virtual. Required: subscription_id, account_id. Optional: range[from_date], range[to_date], range[with_optional_filter] (plus 1 more).",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/occupancy_forecasts",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "range[from_date]",
+          "type": "string",
+          "location": "query",
+          "description": "(required)"
+        },
+        {
+          "name": "range[to_date]",
+          "type": "string",
+          "location": "query",
+          "description": "(required)"
+        },
+        {
+          "name": "range[with_optional_filter]",
+          "type": "string",
+          "location": "query",
+          "description": "(optional) Use the parameter to include the optionally blocked rooms in the forecats"
+        },
+        {
+          "name": "range[segment]",
+          "type": "string",
+          "location": "query",
+          "description": "(optional) Use the paremeter to segment the bookings and blocks with the selected segmentation criteria. Segmentation criterias [ 'marketing_source', 'marketing_channel', 'marketing_segment', 'reservation_status' ]"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_phone-calls-json_phone-calls-create",
+      "description": "The ClockPMS PBX API allows third party systems to send phone call records to the Clock PMS+. *Adding an Array of Phone Calls to Clock PMS+.* Please check <a href='https://www.clock-software.com/images/support-clock-pms/base_api/Clock_PMS_PhoneCalls.pdf' />Phone Calls API</a>. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/phone_calls.json",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_price-boundaries_view",
+      "description": "Check the minimum and maximum allowed prices value (in the specific currency). This is extremely helpful to prevent rate_prices update errors due to not meeing the allowed prices. In case of *null* values no limitations are configured *Get a specific rate.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/price_boundaries",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_products_view",
+      "description": "*The Product search is used by Clock PMS+ to present the available products for a certain Arrival,Departure, etc. The Product Search evaluates the rate restrictions and present the available options for a booking. The second page in Clock PMS+ is based on the Product Search.* **Request:** For Arrival and Departure and Selected Rates. Additional filters can be set for Room, Room Types, Adults, Children, etc. Required parameters: * product_search[arrival]: Date * product_search[departure]: Date * rates: Array of Rate IDs Additional parameters: * product_search[adult_count]: Integer * product_search[children_count]: Integer * product_search[room_type_id]: Array of Room Type IDs * product_search[room_id]: Array of Room IDs * product_search[bonus_code]: String * product_search[company_code]: String * product_search[block_code]: String * product_search[room_count]: Integer * product_search[children_ages][]: Integer * show_rooms: If a parameterused, the result will be returned for each of the rooms, instead of room types. Required: subscription_id, account_id. Optional: product_search[arrival], product_search[departure], rates[] (plus 3 more).",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/products",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "product_search[arrival]",
+          "type": "string",
+          "location": "query",
+          "description": "*required"
+        },
+        {
+          "name": "product_search[departure]",
+          "type": "string",
+          "location": "query",
+          "description": "*required"
+        },
+        {
+          "name": "rates[]",
+          "type": "string",
+          "location": "query",
+          "description": "*required (one or multiple rates)"
+        },
+        {
+          "name": "product_search[adult_count]",
+          "type": "string",
+          "location": "query",
+          "description": "Optional(depending on the setup) parameted to match tha rate restrictions(Min Adults / Max Adults) as well as for price calculation for per guest and guest offset rates and for rate."
+        },
+        {
+          "name": "product_search[children_count]",
+          "type": "string",
+          "location": "query",
+          "description": "Optional(depending on the setup) parameted to match tha rate restrictions(Min Children / Max Children) as well as for price calculation for per guest and guest offset rates and for rate."
+        },
+        {
+          "name": "product_search[children_ages][]",
+          "type": "string",
+          "location": "query",
+          "description": "Optional(depending on the setup) parameted for price calculation for per guest and guest offset rates"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rate-packages_view",
+      "description": "*Get a specific rate package.*. Required: subscription_id, account_id, ratepackage_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rate_packages/{ratepackage_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "ratepackage_id",
+          "type": "string",
+          "location": "path",
+          "description": "Ratepackage id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rate-packages_view-list",
+      "description": "*In Clock PMS+, you can define and manage package rates. These rates include the room charges for a guest's stay and the charges for extra services used.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rate_packages",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rate-plans_create",
+      "description": "*Create new rate plan.* You can set the following parameters: - name - ***requred** - currency - weekend_days - a hash with the day numbers (0=Sun, 1=Mon,..9=Sat)<br> Example: ``` 'weekend_days': [ '', '6', '0' ], ```. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/rate_plans",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rate-plans_view",
+      "description": "*Single rate plan instance.*. Required: subscription_id, account_id, rateplan_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rate_plans/{rateplan_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "rateplan_id",
+          "type": "string",
+          "location": "path",
+          "description": "Rateplan id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rate-plans_view-list",
+      "description": "*Index of all rate plans in the account.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rate_plans",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rates_prices-update",
+      "description": "*Rate price updating.* The 'rate_restriction' is optional. Required: subscription_id, account_id, rate_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/rates/{rate_id}/rate_prices",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "rate_id",
+          "type": "string",
+          "location": "path",
+          "description": "Rate id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rates_view",
+      "description": "*Get a specific rate.*. Required: subscription_id, account_id, rate_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rates/{rate_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "rate_id",
+          "type": "string",
+          "location": "path",
+          "description": "Rate id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rates_view-list",
+      "description": "*List of Rates defined in the account.*. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rates",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rates-availability_view",
+      "description": "The Rate and Availability Request is used by Clock PMS+ to display free rooms and prices for a selected period. The Calendar in the WRS is based on this request.<br> Request for : **Period, Selected Rates, Selected Rooms or Room Types**<br> **Please note:** To have the price properly calculated for the per guest and guest offset rates you will need to use the optional parameters **adults**, **children** and **children_ages**!<br> Result: For each Room or Room Type / For each Rate / For each Date:<br> - free: Boolean. General conclusion about the availability, the price and the restrictions. - price: cents (integer) and currency. Calculated price if any. - room_type_free_rooms: Integer. How many free rooms for related room type has. - errors: Explanation about restriction validations. - rate_restriction: All restrictions set for this rate/date. Restrictions are: - min_adults \u2013 Integer - min_children \u2013 Integer - max_adults \u2013 Integer - max_children \u2013 Integer - min_stay \u2013 Integer - max_stay \u2013 Integer - min_stay_on_arrival - Integer - max_stay_on_arrival - Integer - min_free_rooms \u2013 Integer - max_free_rooms \u2013 Integer - close_for_arrival \u2013 Boolean - close_for_departure \u2013 Boolean - stop_from_sale \u2013 Boolean - min_days_before_arrival \u2013 Integer - max_days_before_arrival \u2013 Integer - active_from_date \u2013 Date - active_to_date - Date - last_minute_days\t- Integer - guarantee_policy_id - Integer. Required: subscription_id, account_id. Optional: from, to, rates (plus 5 more).",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rates_availability",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "location": "query",
+          "description": "*required"
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "query",
+          "description": "*required"
+        },
+        {
+          "name": "rates",
+          "type": "string",
+          "location": "query",
+          "description": "*required (one or multiple rates[])"
+        },
+        {
+          "name": "room_types",
+          "type": "string",
+          "location": "query",
+          "description": "Depending of you needs use ether 'room_types' or 'rooms'. One of them is required. Multiple room_types[] are supported."
+        },
+        {
+          "name": "rooms",
+          "type": "string",
+          "location": "query",
+          "description": "Depending of you needs use ether 'room_types' or 'rooms'. One of them is required.Multiple rooms[] are supported."
+        },
+        {
+          "name": "adults",
+          "type": "string",
+          "location": "query",
+          "description": "Optional parameted for price calculation for per guest and guest offset rates"
+        },
+        {
+          "name": "children",
+          "type": "string",
+          "location": "query",
+          "description": "Optional parameted for price calculation for per guest and guest offset rates"
+        },
+        {
+          "name": "children_ages[]",
+          "type": "string",
+          "location": "query",
+          "description": "Optional parameted for price calculation for per guest and guest offset rates"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-statuses_view",
+      "description": "*The Room Status Request is used by Clock PMS+ to display a list of free room numbers for a period. The free room numbers are used for the room allocation process (allocating room numbers to bookings). Prior to the room number allocation, the Booking has a room type only (e.g. \u201cDouble\u201d). After the allocation, the Booking is linked to a room number ( 101 / Double, for example). A room is available, if there are no bookings for the period and its status is OK and not OOS (Out Of Service) or Disabled (Not active).* Request for: **From, To**. Please note, it is not about Arrival and Departure dates. The request refers to the dates of nights in interest (including both From and To dates). **Room Type** (optional). Result: For each **Room Type** / For each **Room**: - id: Integer. ID of the Room. - number: String. Number/Name of the room (example: '101') - available: Boolean. true \u2013 The Room is free/available for allocation. False \u2013 The Room is occupied, OOS or disabled. - housekeeping_status: String. Empty status means \u2013 Clean. Check Room attributes list for more information. - housekeeping_warning: String. Free text for hotel/staff usage. Not to be displayed to the guests/clients. Required: subscription_id, account_id. Optional: from, to, room_type_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_statuses",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "from",
+          "type": "string",
+          "location": "query",
+          "description": "*required"
+        },
+        {
+          "name": "to",
+          "type": "string",
+          "location": "query",
+          "description": "*required"
+        },
+        {
+          "name": "room_type_id",
+          "type": "string",
+          "location": "query",
+          "description": "*optional"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-types_availability-adjustments-create",
+      "description": "Updates Availability Adjustment. Multiple lines can be passed. Each line can be for 'date' or period ('from' and 'to').<br> HTTP code **200** will be returned in case of success. Otherwise, the error code **500** and the error description will be returned. Required: subscription_id, account_id, room_type.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_types/{room_type}/availability_adjustments",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_type",
+          "type": "string",
+          "location": "path",
+          "description": "Room type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-types_availability-adjustments-view",
+      "description": "All capacity adjustment days set. Optional: accepts the \u201cdate\u201d parameter for query filtering. The Response can be in xml, json or yaml.<br> Example Request (adjustments between 1 Aug 2020 and 1 Sep 2020).",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_types/{room_type}/availability_adjustments",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_type",
+          "type": "string",
+          "location": "path",
+          "description": "Room type",
+          "required": true
+        },
+        {
+          "name": "date.gt",
+          "type": "string",
+          "location": "query",
+          "description": "Adjustments after the given date"
+        },
+        {
+          "name": "date.lt",
+          "type": "string",
+          "location": "query",
+          "description": "Adjustments begore the given date"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-types_create",
+      "description": "*Create room type* The follwing parameters can be filled in with the create request: - name - ***required** - location_id - operational_until - upgrade_index - beds_count. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_types",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-types_update",
+      "description": "*Update room type* The following parameters can be updated: - name, - location_id, - operational_until, - upgrade_index, - beds_count. Required: subscription_id, account_id, room_type.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_types/{room_type}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_type",
+          "type": "string",
+          "location": "path",
+          "description": "Room type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-types_view",
+      "description": "_Index of all room (or Unit) Types defined in the account._ - **upgrade_index**. The index of the room type for upsell purpuses. More information about the feature availabel [here](https://support.clock-software.com/en/support/solutions/articles/9000178366-guest-portal-upgrades). - **is_virtual**. Determine if the room type is a virtual room type. More information about virtual rooms available [here](https://support.clock-software.com/en/support/solutions/articles/9000179317-virtual-rooms); - **components_room_type_ids**. In case of a viartual room type the id/s of the component room types will be added here. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_types",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_room-types_view-pmsapi",
+      "description": "*Get a specific room type*. Required: subscription_id, account_id, room_type.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/room_types/{room_type}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_type",
+          "type": "string",
+          "location": "path",
+          "description": "Room type",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rooms_bookings-by-list-view",
+      "description": "Use this Room method to get bookings related to a Room on a selected Date. Room changes (changes of a room associated with a booking) are considered by this method too. Additional parameter **'show_departures'** can be passed to include bookings departing on selected date. Required: subscription_id, account_id, room_id, date. Optional: show_departures.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rooms/{room_id}/{date}/bookings",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_id",
+          "type": "string",
+          "location": "path",
+          "description": "Room id",
+          "required": true
+        },
+        {
+          "name": "date",
+          "type": "string",
+          "location": "path",
+          "description": "Date",
+          "required": true
+        },
+        {
+          "name": "show_departures",
+          "type": "string",
+          "location": "query",
+          "description": "Show departures"
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rooms_create",
+      "description": "*Create a new room* The follwing parameters can be filled in with the create request: - name - ***required**, - room_type_id - ***required**, - housekeeping_warning, - housekeeping_status, - description, - sort_order, - location_id, - room_door_codes_text, - common_door_codes_text, - housekeeping_sector, - active_from, - active_to. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/pms_api/{subscription_id}/{account_id}/rooms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rooms_update",
+      "description": "*Update the details for existing room* The follwing parameters can be updated: - name, - room_type_id, - housekeeping_warning, - housekeeping_status, - description, - sort_order, - location_id, - room_door_codes_text, - common_door_codes_text, - housekeeping_sector, - active_from, - active_to **Values for housekeeping_status: If empty, the room is clean and ready. Else, one of the following : 'inspect', 'progress', 'checked_out'. The Checked Out status is set automatically on the Booking Checkout.**. Required: subscription_id, account_id, room_id.",
+      "method": "PUT",
+      "path": "/pms_api/{subscription_id}/{account_id}/rooms/{room_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_id",
+          "type": "string",
+          "location": "path",
+          "description": "Room id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rooms_view",
+      "description": "_Index of all rooms (apartments, beds, villas, units) in the account._ - **is_virtual**. Determine if the room is a virtual room type. More information about virtual rooms available [here](https://support.clock-software.com/en/support/solutions/articles/9000179317-virtual-rooms); - **components_room_ids**. In case of a viartual room the id/s of the component rooms will be added here. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rooms",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_rooms_view-pmsapi",
+      "description": "*Single room instance* Also accepting filtering by room name: *rooms?name=101* where 101 is the room name. Required: subscription_id, account_id, room_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/rooms/{room_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        },
+        {
+          "name": "room_id",
+          "type": "string",
+          "location": "path",
+          "description": "Room id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pms-api_wbe-config_view",
+      "description": "*Get the booking engine configurations from Clock PMS+.* - **wbe_days_advance** - The number of days after which bookings are accepted. '0' means bookings are accepted for the same date and later, '1' means bookings are accepted from tomorrow onwards, etc. - **wbe_fixed_stays** - Fixed lenght of stay permited. No restrictions if empty. - **wbe_days_advance_latest_hour** - Latest hour to receive bookings on the first available day for bookings. Works in combination with wbe_days_advance. Example: If 'wbe_days_advance': 0 and 'wbe_days_advance_latest_hour': 19:00 - this means that you can receive bookings for today, but no later than 19:00. After 19:00 bookings for today are not allowed. No restrictions if empty. - **wbe_permited_arrivalweek_days** - For which weekdays the booking engine permits arrivals. No restrictions if empty. Required: subscription_id, account_id.",
+      "method": "GET",
+      "path": "/pms_api/{subscription_id}/{account_id}/wbe_config",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pos-api_root-3",
+      "description": "*Root page of the API.*. Required: subscription_id, pos_id.",
+      "method": "GET",
+      "path": "/pos_api/{subscription_id}/{pos_id}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "pos_id",
+          "type": "string",
+          "location": "path",
+          "description": "Pos id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pos-api_orders_charges-view",
+      "description": "*A list of order charges. <br>One order can contain charges from different folios (transferred charges).* Index of all order charges. Returns list of charge ID and attributes of each charge. Required: subscription_id, pos_id, pos_order.",
+      "method": "GET",
+      "path": "/pos_api/{subscription_id}/{pos_id}/orders/{pos_order}/charges",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "pos_id",
+          "type": "string",
+          "location": "path",
+          "description": "Pos id",
+          "required": true
+        },
+        {
+          "name": "pos_order",
+          "type": "string",
+          "location": "path",
+          "description": "Pos order",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pos-api_orders_view",
+      "description": "*A list of order charges.* One order can contain charges from different folios (transferred charges). Required: subscription_id, pos_id, pos_order.",
+      "method": "GET",
+      "path": "/pos_api/{subscription_id}/{pos_id}/orders/{pos_order}",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "pos_id",
+          "type": "string",
+          "location": "path",
+          "description": "Pos id",
+          "required": true
+        },
+        {
+          "name": "pos_order",
+          "type": "string",
+          "location": "path",
+          "description": "Pos order",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "pos-api_orders_view-list",
+      "description": "*Index of all orders. Returns ID list. Accepts parameters (id, created_at, user_created_id) for filtering.*. Required: subscription_id, pos_id.",
+      "method": "GET",
+      "path": "/pos_api/{subscription_id}/{pos_id}/orders",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "pos_id",
+          "type": "string",
+          "location": "path",
+          "description": "Pos id",
+          "required": true
+        }
+      ]
+    },
+    {
+      "name": "rest-api_3-create-payment-session",
+      "description": "Your server should call the designated endpoint of the Clock PMS API to create the payment session details required for Drop-in initialization. When the session is created pass the details from the API response to your [check-out page](https://api-docs.clock-software.com/#dde85bb5-ef6f-4013-9495-d52a4a57f305)! - **'return_url'** in the request is required as it will be used is a redirect is required during the tokenisation process for 3DS. - You need to store the value of **'credit_card_id'** form the response. credit_card_id will hold the created token and you will need it once the booking is created to associate the tokenized card with the booking. Required: subscription_id, account_id.",
+      "method": "POST",
+      "path": "/rest_api/adyen_psp/{subscription_id}/{account_id}/dropin_token_sessions",
+      "no_auth": true,
+      "params": [
+        {
+          "name": "subscription_id",
+          "type": "string",
+          "location": "path",
+          "description": "Subscription id",
+          "required": true
+        },
+        {
+          "name": "account_id",
+          "type": "string",
+          "location": "path",
+          "description": "Account id",
+          "required": true
+        }
+      ]
+    }
+  ]
+}

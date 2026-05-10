@@ -1,0 +1,51 @@
+version: 2
+project_name: clock-pp-cli
+changelog:
+  disable: true
+builds:
+  - id: clock-pp-cli
+    main: ./cmd/clock-pp-cli
+    binary: clock-pp-cli
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w -X clock-pp-cli/internal/cli.version={{ .Version }}
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+  - id: clock-pp-mcp
+    main: ./cmd/clock-pp-mcp
+    binary: clock-pp-mcp
+    env:
+      - CGO_ENABLED=0
+    ldflags:
+      - -s -w
+    targets:
+      - darwin_amd64
+      - darwin_arm64
+      - linux_amd64
+      - linux_arm64
+      - windows_amd64
+      - windows_arm64
+archives:
+  - formats: [tar.gz]
+    name_template: "{{ .ProjectName }}_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    format_overrides:
+      - goos: windows
+        formats: [zip]
+checksum:
+  name_template: checksums.txt
+brews:
+  - name: clock-pp-cli
+    repository:
+      owner: piersthackray
+      name: homebrew-tap
+    homepage: "https://github.com/piersthackray/clock-pp-cli"
+    description: "All notable changes to the API will be documented here."
+    install: |
+      bin.install "clock-pp-cli"
+      bin.install "clock-pp-mcp"

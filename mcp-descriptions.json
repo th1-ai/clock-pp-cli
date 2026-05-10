@@ -1,0 +1,7 @@
+{
+  "descriptions": {
+    "base-api_companies_create": "Create a company record (corporate/agency account) in the Clock PMS+ tenant. Required path params: subscription_id and account_id. Body is a JSON object containing a `company` key with billing_info_attributes (name, vat, country, address) and optional contact_info_attributes, currency, commission_rate, payment_terms_days, credit_limit_cents. Use this before creating bookings that need to be charged to a company folio rather than a guest folio.",
+    "pms-api_blocks_view-list": "List room blocks (group holds: weddings, events, allotments) in the PMS for a given tenant. Required path params: subscription_id and account_id. Returns the blocks collection with block id, name, dates, room types held, and pickup status. Use this when investigating group-rate inventory or before creating/updating a block; use pms-api_bookings_view-list for individual reservations.",
+    "pms-api_events_view-list": "List events scheduled in the PMS for a given tenant (conferences, weddings, F&B functions, meeting-room bookings). Required path params: subscription_id and account_id. Returns the events collection with event id, name, dates, attached folio, and linked rooms/blocks. Use this for event-driven workflows; for room-only reservations use pms-api_bookings_view-list."
+  }
+}

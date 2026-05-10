@@ -1,0 +1,27 @@
+{
+  "manifest_version": "0.3",
+  "name": "clock-pp-mcp",
+  "display_name": "Clock PMS+",
+  "version": "4.2.2",
+  "description": "Clock PMS+ API surface as MCP tools.",
+  "author": {
+    "name": "CLI Printing Press"
+  },
+  "license": "Apache-2.0",
+  "server": {
+    "type": "binary",
+    "entry_point": "bin/clock-pp-mcp",
+    "mcp_config": {
+      "command": "${__dirname}/bin/clock-pp-mcp",
+      "args": []
+    }
+  },
+  "compatibility": {
+    "claude_desktop": ">=1.0.0",
+    "platforms": [
+      "darwin",
+      "linux",
+      "win32"
+    ]
+  }
+}
